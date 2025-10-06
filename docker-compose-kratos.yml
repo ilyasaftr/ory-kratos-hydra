@@ -1,0 +1,44 @@
+services:
+  sqlite:
+    image: busybox
+    volumes:
+      - kratos-sqlite:/mnt/sqlite
+    command: "chmod -R 777 /mnt/sqlite"
+  
+  kratos-migrate:
+    image: oryd/kratos:latest
+    environment:
+      - DSN=sqlite:///mnt/sqlite/db.sqlite?_fk=true&mode=rwc
+    volumes:
+      - kratos-sqlite:/mnt/sqlite:rw
+      - type: bind
+        source: ./config/kratos
+        target: /etc/config/kratos
+    command: -c /etc/config/kratos/kratos.yml migrate sql -e --yes
+    restart: on-failure
+    networks:
+      - intranet
+
+  kratos:
+    depends_on:
+      - kratos-migrate
+    image: oryd/kratos:latest
+    ports:
+      - '4433:4433' # public
+      - '4434:4434' # admin
+    restart: unless-stopped
+    environment:
+      - DSN=sqlite:///var/lib/sqlite/db.sqlite?_fk=true
+    command: serve -c /etc/config/kratos/kratos.yml --dev --watch-courier
+    volumes:
+      - kratos-sqlite:/mnt/sqlite:rw
+      - type: bind
+        source: ./config/kratos
+        target: /etc/config/kratos
+    networks:
+      - intranet
+
+networks:
+  intranet:
+volumes:
+  kratos-sqlite:

@@ -1,0 +1,47 @@
+services:
+  sqlite:
+    image: busybox
+    volumes:
+      - keto-sqlite:/mnt/sqlite
+    command: "chmod -R 777 /mnt/sqlite"
+
+  keto-migrate:
+    image: oryd/keto:latest
+    environment:
+      - DSN=sqlite:///mnt/sqlite/db.sqlite?_fk=true&mode=rwc
+    volumes:
+      - keto-sqlite:/mnt/sqlite:rw
+      - type: bind
+        source: ./config/keto
+        target: /etc/config/keto
+    command: migrate up -c /etc/config/keto/keto.yml --yes
+    restart: on-failure
+    networks:
+      - intranet
+    depends_on:
+      - sqlite
+  
+  keto:
+    image: oryd/keto:latest
+    depends_on:
+      - keto-migrate
+    ports:
+      - '4466:4466' # read API
+      - '4467:4467' # write API
+    restart: unless-stopped
+    environment:
+      - DSN=sqlite:///mnt/sqlite/db.sqlite?_fk=true&mode=rwc
+    command: serve -c /etc/config/keto/keto.yml
+    volumes:
+      - keto-sqlite:/mnt/sqlite:rw
+      - type: bind
+        source: ./config/keto
+        target: /etc/config/keto
+    networks:
+      - intranet
+
+networks:
+  intranet:
+volumes:
+  keto-sqlite:
+
