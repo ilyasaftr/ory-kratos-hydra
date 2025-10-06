@@ -18,6 +18,8 @@ services:
     restart: on-failure
     networks:
       - intranet
+    depends_on:
+      - sqlite
 
   kratos:
     depends_on:
@@ -28,7 +30,7 @@ services:
       - '4434:4434' # admin
     restart: unless-stopped
     environment:
-      - DSN=sqlite:///var/lib/sqlite/db.sqlite?_fk=true
+      - DSN=sqlite:///mnt/sqlite/db.sqlite?_fk=true&mode=rwc
     command: serve -c /etc/config/kratos/kratos.yml --dev --watch-courier
     volumes:
       - kratos-sqlite:/mnt/sqlite:rw
