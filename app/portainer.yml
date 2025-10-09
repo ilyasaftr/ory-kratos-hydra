@@ -1,0 +1,20 @@
+services:
+  portainer:
+    image: portainer/portainer-ce:sts
+    container_name: portainer
+    restart: always
+    ports:
+      - "8000:8000"   # Edge agent tunnel
+      - "9443:9443"   # HTTPS web UI (secure)
+      - "9000:9000"   # HTTP web UI (insecure)
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - portainer_data:/data
+    networks:
+      - intranet
+
+networks:
+  intranet:
+    external: true
+volumes:
+  portainer_data:

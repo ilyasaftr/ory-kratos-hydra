@@ -14,13 +14,13 @@ services:
       - type: bind
         source: ./config/keto
         target: /etc/config/keto
-    command: migrate up -c /etc/config/keto/keto.yml --yes
+    command: migrate up --config /etc/config/keto/keto.yml --yes
     restart: on-failure
     networks:
       - intranet
     depends_on:
       - sqlite
-  
+
   keto:
     image: oryd/keto:latest
     depends_on:
@@ -31,7 +31,7 @@ services:
     restart: unless-stopped
     environment:
       - DSN=sqlite:///mnt/sqlite/db.sqlite?_fk=true&mode=rwc
-    command: serve -c /etc/config/keto/keto.yml
+    command: serve --config /etc/config/keto/keto.yml
     volumes:
       - keto-sqlite:/mnt/sqlite:rw
       - type: bind
@@ -42,6 +42,7 @@ services:
 
 networks:
   intranet:
+    external: true
 volumes:
   keto-sqlite:
 

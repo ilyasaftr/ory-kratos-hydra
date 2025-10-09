@@ -4,7 +4,7 @@ services:
     volumes:
       - kratos-sqlite:/mnt/sqlite
     command: "chmod -R 777 /mnt/sqlite"
-  
+
   kratos-migrate:
     image: oryd/kratos:latest
     environment:
@@ -14,7 +14,7 @@ services:
       - type: bind
         source: ./config/kratos
         target: /etc/config/kratos
-    command: -c /etc/config/kratos/kratos.yml migrate sql -e --yes
+    command: migrate sql --config /etc/config/kratos/kratos.yml --read-from-env --yes
     restart: on-failure
     networks:
       - intranet
@@ -31,7 +31,7 @@ services:
     restart: unless-stopped
     environment:
       - DSN=sqlite:///mnt/sqlite/db.sqlite?_fk=true&mode=rwc
-    command: serve -c /etc/config/kratos/kratos.yml --dev --watch-courier
+    command: serve --config /etc/config/kratos/kratos.yml --dev --watch-courier
     volumes:
       - kratos-sqlite:/mnt/sqlite:rw
       - type: bind

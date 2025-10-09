@@ -1,49 +1,79 @@
 serve:
-  cookies:
-    same_site_mode: Lax
   public:
+    host: 0.0.0.0
+    port: 4444
     cors:
       enabled: true
       allowed_origins:
-        - http://127.0.0.1*
-        - http://localhost*
+        - http://localhost:3000
+        - http://127.0.0.1:3000
+        - http://portainer:9000
+        - http://localhost:9000
       allowed_methods:
-        - POST
         - GET
+        - POST
         - PUT
-        - PATCH
         - DELETE
-      allowed_headers:
-        - Authorization
-      exposed_headers:
-        - Content-Type
-  # Enable CORS for the admin endpoint only during local testing
-  admin:
-    cors:
-      enabled: true
-      allowed_origins:
-        - http://127.0.0.1*
-        - http://localhost*
-      allowed_methods:
-        - GET
-        - POST
         - OPTIONS
       allowed_headers:
+        - Authorization
         - Content-Type
+        - Cookie
       exposed_headers:
         - Content-Type
+        - Set-Cookie
+      allow_credentials: true
+      max_age: 0
+      debug: true
+
+  admin:
+    host: 0.0.0.0
+    port: 4445
+    cors:
+      enabled: true
+      allowed_origins:
+        - http://localhost:3000
+        - http://127.0.0.1:3000
+      allowed_methods:
+        - GET
+        - POST
+        - PUT
+        - DELETE
+        - PATCH
+        - OPTIONS
+      allowed_headers:
+        - Authorization
+        - Content-Type
+        - Cookie
+      exposed_headers:
+        - Content-Type
+        - Set-Cookie
+      allow_credentials: true
+
+  cookies:
+    same_site_mode: Lax
+    same_site_legacy_workaround: false
+    secure: false # Set to true in production with HTTPS
+
+  tls:
+    allow_termination_from:
+      - 172.0.0.0/8
+      - 192.168.0.0/16
+      - 10.0.0.0/8
 
 # 4444: Hydra public URL
 # 4455: Kratos UI: Kratos sign up, sign in, logout
 # 4434: Kratos admin URL
 urls:
   self:
-    issuer: http://127.0.0.1:4444
-  consent: http://127.0.0.1:4455/consent
-  login: http://127.0.0.1:4455/login
-  logout: http://127.0.0.1:4455/logout
-  identity_provider:
-    url: http://127.0.0.1:4434
+    issuer: http://localhost:4444/
+    public: http://localhost:4444/
+
+  consent: http://localhost:3000/consent
+  login: http://localhost:3000/login-challenge
+  logout: http://localhost:3000/logout
+  error: http://localhost:3000/error
+  post_logout_redirect: http://localhost:3000/auth
 
 secrets:
   system:
